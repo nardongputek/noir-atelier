@@ -17,7 +17,10 @@
   --serif: 'Bodoni Moda', Georgia, serif;
   --sans: Inter, system-ui, sans-serif;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --vh: 100vh; /* full screen height */
 }
+/* svh = height that is visible while a phone's address bar is showing */
+@supports (height: 100svh) { :root { --vh: 100svh; } }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -52,7 +55,7 @@ a:hover { color: #fff; }
    HERO
    ========================================================= */
 .hero {
-  position: relative; height: 880px; overflow: hidden;
+  position: relative; height: clamp(360px, var(--vh), 880px); overflow: hidden;
   background: radial-gradient(ellipse 60% 55% at 50% 45%, #1C1D20 0%, var(--ink) 70%);
 }
 .hero__top {
@@ -98,6 +101,7 @@ a:hover { color: #fff; }
   position: absolute; z-index: 5; left: 5%; right: 5%; bottom: 36px;
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px;
 }
+.hero .display { font-size: clamp(44px, min(8.5vw, calc(var(--vh) * .17)), 132px); }
 .hero__headline { display: flex; flex-direction: column; gap: 28px; }
 .mask { display: block; overflow: hidden; padding-bottom: .06em; }
 .mask--indent { padding: 0 0 .1em .9em; }
@@ -113,13 +117,18 @@ a:hover { color: #fff; }
    ELEMENTS (canvas spray)
    ========================================================= */
 .elements {
-  position: relative; height: 880px; overflow: hidden;
+  --bottle: clamp(380px, calc(var(--vh) * .72), 640px); /* bottle photo height */
+  position: relative; height: clamp(600px, var(--vh), 880px); overflow: hidden;
   background: radial-gradient(ellipse 50% 60% at 50% 45%, #18191B 0%, var(--ink) 72%);
 }
 .elements__intro { position: absolute; z-index: 3; top: 72px; left: 5%; max-width: 380px; }
+.elements__intro .serif-italic { white-space: nowrap; }
 .elements__intro p { margin: 0; font-size: 14px; line-height: 1.65; color: #A6A9AE; }
-.elements__bottle { position: absolute; left: 50%; top: 96px; width: 482px; height: 640px; margin-left: -241px; }
-.elements__bottle img { display: block; width: 100%; height: 100%; mix-blend-mode: lighten; }
+.elements__bottle { position: absolute; left: 50%; top: 11%; width: calc(var(--bottle) * .753); height: var(--bottle); margin-left: calc(var(--bottle) * -.3765); }
+.elements__bottle img { display: block; width: 100%; height: 100%; mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
 .elements__spray { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .elements__size { position: absolute; z-index: 3; left: 5%; bottom: 48px; margin: 0; font-size: 13px; color: #A6A9AE; }
 
@@ -141,12 +150,13 @@ a:hover { color: #fff; }
 .marquee { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; overflow: hidden; white-space: nowrap; }
 .marquee__track { display: inline-block; font-family: var(--serif); font-style: italic; font-size: 34px; color: var(--grey-dim); animation: marq 28s linear infinite; }
 
-.notes { position: relative; height: 760px; overflow: hidden; }
+.notes { position: relative; display: flex; align-items: center; height: clamp(520px, var(--vh), 760px); overflow: hidden; }
 .notes__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; }
 .notes__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 10, 11, .9) 0%, rgba(10, 10, 11, .4) 45%, transparent 70%); }
-.notes__content { position: relative; max-width: 520px; padding: 140px 5%; }
+.notes__content { position: relative; width: 100%; max-width: 660px; padding: 40px 5%; }
 .notes__title { margin: 0 0 40px; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 68px); line-height: 1.05; }
 .notes__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.notes__list { max-width: 420px; }
 .notes__list li { display: flex; gap: 24px; align-items: baseline; padding-bottom: 18px; border-bottom: 1px solid #2A2B2F; }
 .notes__list li span:first-child { width: 70px; font-size: 12px; letter-spacing: .3em; color: var(--grey); }
 .notes__list li span:last-child { font-family: var(--serif); font-size: 24px; }
@@ -154,9 +164,9 @@ a:hover { color: #fff; }
 /* =========================================================
    COLLECTION SHOWCASE (sticky; js sets .is-active/.is-prev/.is-next)
    ========================================================= */
-.showcase { position: relative; height: calc(min(100vh, 860px) * 3.2); }
+.showcase { --stage: clamp(340px, var(--vh), 860px); position: relative; height: calc(var(--stage) * 3.2); background: #0C0C0E; }
 .showcase__stage {
-  position: sticky; top: 0; height: min(100vh, 860px); min-height: 640px; overflow: hidden;
+  position: sticky; top: 0; height: var(--stage); overflow: hidden;
   background: #0C0C0E; transition: background 1s ease;
 }
 .showcase__head { position: absolute; z-index: 4; top: 40px; left: 5%; right: 5%; display: flex; justify-content: space-between; align-items: baseline; }
@@ -172,7 +182,7 @@ a:hover { color: #fff; }
 .showcase__nav button.is-active { color: var(--paper); }
 .showcase__nav button.is-active .line { width: 40px; }
 
-.showcase__visual { position: absolute; left: 33%; top: 50%; width: min(400px, 30vw); aspect-ratio: 4 / 5; transform: translate(-50%, -46%); }
+.showcase__visual { position: absolute; left: 33%; top: 50%; width: min(400px, 30vw, calc(var(--stage) * .56)); aspect-ratio: 4 / 5; transform: translate(-50%, -46%); }
 .showcase__glow { position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); opacity: 0; transition: opacity 1s ease; }
 .showcase__glow.is-active { opacity: 1; }
 
@@ -185,10 +195,10 @@ a:hover { color: #fff; }
 .scallop--shine { background: linear-gradient(160deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 35%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
 
 .showcase__text { position: absolute; z-index: 3; left: 56%; right: 5%; top: 50%; transform: translateY(-50%); }
-.showcase__names { position: relative; height: clamp(84px, 9vw, 150px); overflow: hidden; }
+.showcase__names { position: relative; height: clamp(60px, min(9vw, calc(var(--stage) * .2)), 150px); overflow: hidden; }
 .showcase__names h3 {
   position: absolute; left: 0; bottom: 0; margin: 0; white-space: nowrap;
-  font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 7.4vw, 124px); line-height: 1; letter-spacing: .02em;
+  font-family: var(--serif); font-weight: 400; font-size: clamp(48px, min(7.4vw, calc(var(--stage) * .165)), 124px); line-height: 1; letter-spacing: .02em;
   background: linear-gradient(180deg, #fff 0%, var(--silver) 45%, #6E7177 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   transform: translateY(130%); transition: transform 1s var(--ease-out);
@@ -316,6 +326,7 @@ a:hover { color: #fff; }
 .in { animation: fin 1s ease both; }
 .mouse__wheel { animation: wh 1.6s ease-in infinite; }
 .rv { animation: rv linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+.footer .rv, .elements__size.rv { animation-range: entry 0% entry 100%; } /* fully visible as soon as it is on screen */
 .zm { animation: zoom linear both; animation-timeline: view(); animation-range: entry 0% exit 0%; }
 .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
 .wheel, .spoke__upright > .medal-holder { animation: turn linear both; animation-timeline: --shelf; animation-range: cover 0% cover 100%; }
@@ -327,16 +338,130 @@ a:hover { color: #fff; }
 }
 
 /* =========================================================
-   SMALL SCREENS
+   SCREEN SIZES
+   1. Laptops: shrink the hero stage to the window height
+   2. Tablets + phones (up to 860px wide)
+   3. The same, held upright
+   4. Phones (up to 640px wide)
    ========================================================= */
+
+/* ---------- 1. short windows ---------- */
+@media (max-height: 800px) { .hero__stage { transform: scale(.86); } }
+@media (max-height: 700px) { .hero__stage { transform: scale(.76); } .hero__cta { padding-bottom: 0; } }
+@media (max-height: 520px) {
+  .hero__stage { transform: scale(.55); }
+  .hero__top { top: 14px; }
+  .hero__bottom { bottom: 20px; }
+  .scroll-cue { display: none; }
+  .showcase__head { top: 18px; }
+  .showcase__bar { bottom: 14px; }
+  .showcase__rule { margin: 10px 0 14px; }
+  .showcase__infos { min-height: 150px; }
+  .showcase__info { gap: 10px; }
+}
+
+/* ---------- 2. tablets + phones ---------- */
 @media (max-width: 860px) {
-  .hero__stage { transform: scale(.7); }
   .pill-nav { gap: 2px; }
-  .pill-nav a, .pill-nav__bag { padding: 0 10px; white-space: nowrap; }
-  .glass-cards { left: 5%; grid-template-columns: 1fr; bottom: 90px; }
-  .elements__bottle { transform: scale(.8); }
+  .pill-nav a, .pill-nav__bag { min-height: 44px; padding: 0 clamp(7px, 2.6vw, 14px); white-space: nowrap; }
+
+  /* stacked: heading, bottle, then the three cards as rows */
+  .elements { --bottle: clamp(320px, 108vw, 560px); height: auto; padding: 64px 5% 48px; }
+  .elements__intro, .elements__bottle, .elements__size, .glass-cards { position: relative; inset: auto; }
+  .elements__bottle { margin: 8px auto 0; max-width: 100%; }
+  .elements__bottle img { object-fit: cover; }
+  .elements__size { margin: 20px 0 16px; }
+  .glass-cards { grid-template-columns: 1fr; gap: 10px; }
+  .glass-card { flex-direction: row; align-items: center; min-height: 0; padding: 14px 20px; }
+  .glass-card .glass-card__label { flex: 0 0 96px; }
+  .glass-card p { font-size: 14px; line-height: 1.6; }
+
+  .notes__bg { object-position: 40% 40%; } /* moves the bottle clear of the text */
+
   .showcase__nav { display: none; }
-  .showcase__visual { left: 50%; top: 34%; width: min(300px, 62vw); }
-  .showcase__text { left: 5%; top: auto; bottom: 70px; transform: none; }
-  .showcase__infos { min-height: 200px; }
+  .showcase__visual { left: 27%; }
+  .showcase__text { left: 50%; }
+  .btn--sm { margin-left: 0; }
+
+  .signup input { font-size: 16px; } /* below 16px, iPhones zoom in when you tap the field */
+  .footer__links { line-height: 2.8; }
+}
+
+/* ---------- 3. tablets + phones held upright ---------- */
+@media (max-width: 860px) and (orientation: portrait) {
+  .hero__stage { top: 37%; transform: scale(.68); }
+  .hero .display { font-size: clamp(52px, 17vw, 88px); }
+  .hero__bottom { bottom: 28px; gap: 22px; }
+  .hero__cta { gap: 16px; padding-bottom: 0; }
+
+  /* picture is centred in the space above the text, and never runs into it */
+  .showcase { --stage: clamp(500px, var(--vh), 860px); }
+  .showcase__head { top: 28px; }
+  .showcase__visual {
+    left: 50%; top: calc(var(--stage) / 2 - 108px); transform: translate(-50%, -50%);
+    width: min(66vw, 380px, calc((var(--stage) - 366px) * .8));
+  }
+  .showcase__text { left: 5%; top: auto; bottom: 52px; transform: none; }
+  .showcase__names { height: 72px; }
+  .showcase__names h3 { font-size: 60px; }
+  .showcase__rule { margin: 12px 0 18px; }
+  .showcase__infos { min-height: 136px; }
+  .showcase__info { gap: 12px; }
+  .showcase__bar { bottom: 24px; }
+}
+@media (max-width: 860px) and (orientation: portrait) and (min-height: 760px) {
+  .hero__stage { transform: scale(.82); }
+}
+
+@media (max-width: 860px) and (orientation: portrait) and (max-height: 660px) {
+  .hero__stage { top: 34%; transform: scale(.56); }
+  .hero__top { top: 16px; }
+  .scroll-cue { display: none; }
+}
+
+/* ---------- 4. phones ---------- */
+@media (max-width: 640px) {
+  .hero__top { justify-content: center; }
+  .marquee { padding: 16px 0; }
+  .marquee__track { font-size: 26px; }
+
+  /* notes: text first, photo underneath */
+  .notes { flex-direction: column; align-items: stretch; height: auto; background: #000; }
+  .notes__content { order: 1; padding: 64px 5% 8px; }
+  .notes__bg {
+    order: 2; position: relative; inset: auto; height: min(96vw, 440px); object-position: 70% 40%;
+    -webkit-mask-image: linear-gradient(transparent, #000 24%);
+    mask-image: linear-gradient(transparent, #000 24%);
+  }
+  .notes__shade { display: none; }
+  .notes__title { margin-bottom: 32px; }
+  .notes__list { gap: 16px; }
+  .notes__list li { gap: 12px; padding-bottom: 14px; }
+  .notes__list li span:first-child { flex: 0 0 68px; font-size: 11px; letter-spacing: .24em; }
+  .notes__list li span:last-child { font-size: 19px; }
+
+  .size { padding: 0 16px; }
+  .buy .btn--sm { flex: 1 1 auto; max-width: 220px; padding: 0 12px; white-space: nowrap; }
+
+  .story { padding-top: 72px; }
+  .story__grid { gap: 48px; }
+  .frame { padding: 14px; }
+  .frame figcaption { right: 0; letter-spacing: .2em; }
+
+  /* smaller medallions on a tighter wheel, so about three are visible */
+  .shelf__head { padding-top: 88px; }
+  .shelf__head .eyebrow { letter-spacing: .3em; }
+  .shelf__hint { font-size: 11px; letter-spacing: .2em; }
+  .shelf { height: 270px; }
+  .shelf__glow { top: 0; height: 270px; }
+  .wheel { top: 1190px; }
+  .spoke { transform: rotate(var(--a)) translateY(-1100px); }
+  .medal { left: -56px; top: -56px; width: 112px; }
+  .medal__disc { width: 112px; height: 112px; }
+  .medal__name { font-size: 15px; }
+
+  .footer { padding-top: 56px; padding-bottom: 36px; }
+  .footer__signup h2 { font-size: 28px; }
+  .signup .btn { flex: 1 1 100%; }
+  .footer__copy { margin-top: 40px; font-size: 11px; letter-spacing: .2em; }
 }
