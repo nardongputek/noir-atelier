@@ -31,11 +31,6 @@ assets/images/    your bottle photos
 
 ## Browser support
 
-The scroll-linked effects use CSS `animation-timeline`. They work in Chrome and Edge. These are:
+Works in Chrome, Edge, Safari (including iPhone) and Firefox.
 
-- the shards flying apart
-- text sliding in
-- the bottle settling
-- the shelf turning
-
-In Safari and Firefox the page still works and the content shows, just without those scroll effects. The intro animations, collection showcase and spray work everywhere.
+The scroll-linked effects (shards flying apart, text sliding in, the bottle settling, the shelf turning) use CSS `animation-timeline`. Browsers that don't have it get the same effects from `initScrollFallback()` in `js/main.js`.

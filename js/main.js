@@ -5,6 +5,7 @@
    3. Collection showcase (pinned, scroll-driven)
    4. Curved shelf medallions (generated from SHELF)
    5. Perfume spray (canvas particle system)
+   6. Scroll effects for browsers without animation-timeline
    ========================================================= */
 
 const IMG = 'assets/images/';
@@ -303,9 +304,66 @@ function initSpray() {
   }, { threshold: 0.25 }).observe(sec);
 }
 
+/* ---------- 6. Scroll effects for browsers without animation-timeline ---------- */
+function initScrollFallback() {
+  if (window.CSS && CSS.supports('animation-timeline', 'view()')) return; // the CSS handles it
+  if (!Element.prototype.getAnimations) return; // very old browser: content just stays visible
+  document.documentElement.classList.add('scroll-js');
+
+  // position in the page, ignoring transforms
+  const pageTop = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const hero = document.querySelector('.hero'), story = document.querySelector('.story');
+
+  // seen = how many px of the section have scrolled into view from the bottom
+  const rules = [
+    ['.sp',                    () => hero,  (seen, h, vh) => 1 - (h + vh - seen) / Math.min(h, vh)],
+    ['.rv',                    (el) => el,  (seen, h, vh) => seen / (vh * 0.25)],
+    ['.zm',                    (el) => el,  (seen, h, vh) => seen / Math.max(h, vh)],
+    ['.settle',                (el) => el,  (seen, h, vh) => seen / ((h + vh) * 0.45)],
+    ['.wheel, .medal-holder',  () => story, (seen, h, vh) => seen / (h + vh)],
+  ];
+
+  const items = [];
+  rules.forEach(([selector, subjectOf, progress]) => {
+    document.querySelectorAll(selector).forEach((el) => {
+      const anim = el.getAnimations().find((x) => x.animationName);
+      if (anim) items.push({ anim, subject: subjectOf(el), progress, last: -1 });
+    });
+  });
+
+  let vh = 0;
+  const update = () => {
+    items.forEach((it) => {
+      const p = clamp(it.progress(window.scrollY + vh - it.top, it.height, vh));
+      if (p !== it.last) { it.last = p; it.anim.currentTime = p * 1000; }
+    });
+  };
+  const measure = () => {
+    vh = window.innerHeight;
+    const seen = new Map();
+    items.forEach((it) => {
+      if (!seen.has(it.subject)) seen.set(it.subject, [pageTop(it.subject), it.subject.offsetHeight]);
+      [it.top, it.height] = seen.get(it.subject);
+    });
+    update();
+  };
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; update(); });
+  }, { passive: true });
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  measure();
+}
+
 /* ---------- start ---------- */
 buildShards();
 buildShelf();
 initShop();
 initShowcase();
 initSpray();
+initScrollFallback();
